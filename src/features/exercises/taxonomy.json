@@ -1,0 +1,102 @@
+{
+  "muscles": {
+    "pecs": "Chest",
+    "upperPecs": "Upper chest",
+    "lowerPecs": "Lower chest",
+    "lats": "Lats",
+    "upperBack": "Upper back",
+    "midBack": "Middle back",
+    "lowerBack": "Lower back",
+    "traps": "Trapezius",
+    "front": "Front deltoids",
+    "side": "Side deltoids",
+    "rear": "Rear deltoids",
+    "biceps": "Biceps",
+    "triceps": "Triceps",
+    "grip": "Forearms",
+    "quads": "Quadriceps",
+    "hams": "Hamstrings",
+    "calves": "Calves",
+    "glutes": "Glutes",
+    "abductors": "Hip abductors",
+    "adductors": "Hip adductors",
+    "abs": "Abdominals",
+    "obliques": "Obliques",
+    "core": "Deep core",
+    "cuff": "Rotator cuff",
+    "serratus": "Serratus anterior",
+    "hipFlexors": "Hip flexors",
+    "full": "Full body"
+  },
+  "equipment": {
+    "bar": "Barbell",
+    "db": "Dumbbell",
+    "cable": "Cable machine",
+    "smith": "Smith machine",
+    "plate": "Plate-loaded machine",
+    "stack": "Selectorized machine",
+    "kb": "Kettlebell",
+    "band": "Resistance band",
+    "bw": "Bodyweight",
+    "assist": "Assisted machine",
+    "cardio": "Cardio equipment",
+    "bench": "Bench",
+    "rail": "Pull-up bar",
+    "mat": "Mat",
+    "other": "Other equipment"
+  },
+  "patterns": {
+    "push": "Horizontal push",
+    "press": "Vertical push",
+    "row": "Horizontal pull",
+    "pull": "Vertical pull",
+    "squat": "Squat",
+    "hinge": "Hip hinge",
+    "lunge": "Lunge",
+    "carry": "Carry",
+    "rotate": "Rotation",
+    "brace": "Anti-rotation",
+    "isolate": "Isolation",
+    "aerobic": "Cardiovascular movement",
+    "stretch": "Mobility & flexibility",
+    "hold": "Isometric hold",
+    "flex": "Trunk flexion"
+  },
+  "difficulty": {
+    "easy": "Beginner",
+    "mid": "Intermediate",
+    "hard": "Advanced"
+  },
+  "categories": {
+    "Push": "Push",
+    "Pull": "Pull",
+    "Legs": "Legs",
+    "Core": "Core",
+    "Full": "Full body",
+    "Cardio": "Cardio",
+    "Mobility": "Mobility"
+  },
+  "mechanics": {
+    "compound": "Compound",
+    "isolation": "Isolation",
+    "other": "Other"
+  },
+  "laterality": {
+    "both": "Bilateral",
+    "one": "Unilateral",
+    "alternating": "Alternating"
+  },
+  "metrics": {
+    "weight": "Resistance weight",
+    "reps": "Repetitions",
+    "body": "Bodyweight",
+    "added": "Added weight",
+    "assistance": "Assistance weight",
+    "time": "Duration",
+    "distance": "Distance",
+    "speed": "Speed",
+    "incline": "Incline",
+    "level": "Resistance level",
+    "pace": "Pace"
+  }
+}

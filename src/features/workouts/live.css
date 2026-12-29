@@ -1,0 +1,59 @@
+.logger .start-panel {
+  background: linear-gradient(115deg, #271946, #171424 68%, #221836);
+}
+.logger .tracker {
+  position: sticky;
+  top: 4px;
+  z-index: 5;
+  align-self: start;
+  box-shadow: 0 8px 18px #090911aa;
+}
+.logger :is(input, select, button, textarea, #movement) {
+  scroll-margin-block: 80px;
+}
+@media (max-height: 520px) {
+  .logger .tracker {
+    position: static;
+  }
+}
+.logger .panel.logged {
+  border-color: #32776e;
+  background: #112321;
+}
+.logger .logged strong {
+  color: #71e6ce;
+}
+.logger button,
+.logger input,
+.logger select {
+  min-height: 48px;
+}
+.logger button:disabled {
+  cursor: not-allowed;
+}
+.logger summary {
+  min-height: 44px;
+}
+.logger .panel {
+  padding: 0.9rem;
+  scroll-margin-top: 80px;
+}
+.logger .panel:has(> summary):not([open]) {
+  display: block;
+}
+.logger #movement {
+  scroll-margin-top: 5rem;
+}
+.logger input[type="checkbox"] {
+  min-height: 1.25rem;
+}
+.logger .panel input[type="number"] {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+@media (min-width: 760px) {
+  .logger {
+    max-width: 48rem;
+    margin-inline: auto;
+  }
+}

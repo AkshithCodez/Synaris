@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --background: #0d0d13;
+  --foreground: #f6f5fc;
+  --card: #15151f;
+  --muted-foreground: #b0adbf;
+  --secondary: #20202e;
+  --primary: #7439e9;
+  --accent: #ba9aff;
+  --border: #414051;
+  --destructive: #ff9ea6;
+  --common: #bcbdca;
+  --uncommon: #62df98;
+  --rare: #75b6ff;
+  --epic: #bd91ff;
+  --legendary: #ffce61;
+  --mythical: #ff748e;
+}
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-accent: var(--accent);
+  --color-secondary: var(--secondary);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --font-sans: "Inter Variable", sans-serif;
+  --font-display: "Space Grotesk Variable", sans-serif;
+}
+@layer base {
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 4px;
+  }
+}
+.panorama {
+  background: url("/ascent.svg") center 41% / cover no-repeat;
+  height: clamp(10rem, 44vw, 17rem);
+}
+@media (width >= 40rem) {
+  .panorama,
+  .landscape {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .panorama::before,
+  .landscape::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url("/ascent.svg") center 41% / auto 270% no-repeat;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 24%,
+      black 76%,
+      transparent
+    );
+  }
+  .panorama {
+    background: linear-gradient(#211740, #55309b 68%, #221b4e);
+  }
+  .panorama::before {
+    width: 29rem;
+    margin-inline: auto;
+    background-size: auto 247%;
+  }
+}
+.landscape {
+  background:
+    linear-gradient(0deg, var(--background), transparent 25%),
+    url("/ascent.svg") center 40% / cover no-repeat;
+}
+@media (40rem <= width < 64rem) {
+  .landscape {
+    background: linear-gradient(#130c22, #38226e 55%, var(--background));
+  }
+  .landscape::before {
+    height: 100%;
+    width: auto;
+    aspect-ratio: 1.45;
+    margin-inline: auto;
+    background-size: auto 180%;
+    mask-image: radial-gradient(
+      ellipse 49% 65% at center,
+      black 55%,
+      transparent
+    );
+  }
+}
+@media (width >= 64rem) {
+  .landscape::before {
+    display: none;
+  }
+  .landscape {
+    background:
+      linear-gradient(0deg, #080811 1%, transparent 36%),
+      url("/ascent.svg") center 47% / cover no-repeat;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

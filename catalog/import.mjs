@@ -1,0 +1,215 @@
+import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import tax from "../src/features/exercises/taxonomy.json" with { type: "json" };
+import { animated, still, diagrams } from "./illustrations.mjs";
+const rights = {
+  source: "Synaris originals v1",
+  license: "Original project content",
+  attribution: "Synaris · no third-party attribution",
+};
+const normalize = (s) => s.normalize("NFKC").trim().replace(/\s+/g, " ");
+const key = (s) =>
+  normalize(s)
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+const list = (s) => (s ? s.split(",").map(normalize) : []);
+const safety = {
+  hinge: "Keep the load close and stop before losing control of your spine.",
+  squat: "Use a depth you can control. Check stops or supports before loading.",
+  pull: "Check the bar or attachment. Avoid swinging or dropping from a height.",
+  push: "Use a spotter or safety catches when a load could trap you.",
+  carry: "Clear a level route and put the load down before grip fails.",
+  aerobic: "Start gently. Learn the stop controls before increasing effort.",
+  stretch: "Stay within a gentle range without bouncing.",
+  lunge: "Use a stable support if balance is uncertain.",
+};
+export function parseCatalog(input) {
+  const [header, ...lines] = input.trim().split(/\r?\n/);
+  if (
+    header !==
+      "id|name|aliases|primary|secondary|equipment|pattern|category|difficulty|mechanics|laterality|metrics|description|steps|mistake|variations" ||
+    !lines.length
+  )
+    throw Error("Invalid header or empty catalog");
+  const ids = new Set(),
+    names = new Set();
+  const rows = lines.map((line, i) => {
+    const parts = line.split("|").map(normalize);
+    const [
+      id,
+      name,
+      aliases,
+      main,
+      other,
+      gear,
+      pattern,
+      category,
+      difficulty,
+      mechanics,
+      laterality,
+      metrics,
+      description,
+      instructions,
+      mistake,
+      variations,
+    ] = parts;
+    const fail = (why) => {
+      throw Error("Line " + (i + 2) + " " + why);
+    };
+    if (
+      parts.length !== 16 ||
+      !id.match(/^[a-z][a-z0-9-]{1,79}$/) ||
+      id.startsWith("personal-") ||
+      !key(name) ||
+      name.length > 100 ||
+      !description ||
+      !mistake
+    )
+      fail("missing or malformed fields");
+    if (ids.has(id) || names.has(key(name))) fail("duplicate ID or name");
+    ids.add(id);
+    names.add(key(name));
+    function map(group, values) {
+      const keys = values.map((v) =>
+        Object.keys(tax[group]).find(
+          (k) => v === k || key(v) === key(tax[group][k]),
+        ),
+      );
+      if (
+        !keys.length ||
+        keys.includes(undefined) ||
+        new Set(keys).size !== keys.length
+      )
+        fail("invalid " + group);
+      return keys;
+    }
+    const muscles = map("muscles", list(main).concat(list(other)));
+    const m = map("metrics", list(metrics));
+    if (
+      m.includes("assistance") &&
+      m.some((t) => ["added", "weight"].includes(t))
+    )
+      fail("ambiguous assistance");
+    const steps = instructions.split(";").map(normalize);
+    if (steps.length < 2 || steps.some((s) => !s)) fail("invalid instructions");
+    const moving = animated.includes(id);
+    const media =
+      moving || Object.hasOwn(still, id)
+        ? {
+            ...rights,
+            format: "svg",
+            animated: moving,
+            url: "/movement/v1/" + id + ".svg",
+            poster: "/movement/v1/" + id + (moving ? "-poster" : "") + ".svg",
+            status: "original schematic",
+          }
+        : null;
+    return {
+      id,
+      name,
+      aliases: list(aliases),
+      primary_muscles: muscles.slice(0, list(main).length),
+      secondary_muscles: muscles.slice(list(main).length),
+      equipment: map("equipment", list(gear)),
+      pattern: map("patterns", [pattern])[0],
+      category: map("categories", [category])[0],
+      difficulty: map("difficulty", [difficulty])[0],
+      mechanics: map("mechanics", [mechanics])[0],
+      laterality: map("laterality", [laterality])[0],
+      metrics: m,
+      description,
+      steps,
+      mistakes: [mistake],
+      variations: list(variations),
+      safety:
+        (safety[pattern] ?? "Choose a range and resistance you can control.") +
+        " Breathe steadily. Stop if you feel pain.",
+      media,
+      ...rights,
+      verification: "approved",
+    };
+  });
+  for (const row of rows)
+    if (
+      !row.primary_muscles.length ||
+      row.variations.some((id) => !ids.has(id) || id === row.id)
+    )
+      throw Error("Missing target or variation for " + row.id);
+  return rows;
+}
+export function sql(rows) {
+  const cols = Object.keys(rows[0]);
+  const mutable = cols.filter((c) => c !== "id");
+  const fields = mutable.join(",");
+  const updates = mutable.map((c) => "excluded." + c).join(",");
+  const literal = JSON.stringify(rows).replaceAll("'", "''");
+  return `-- Generated by npm run catalog. Apply as migration owner only.
+begin;
+insert into public.exercises as e (${cols.join(",")})
+select ${cols.join(",")} from jsonb_populate_recordset(null::public.exercises,'${literal}'::jsonb)
+on conflict(id) do update set (${fields})=(${updates})
+where e.owner_id is null and e.source=excluded.source and not e.archived and e.verification='approved'
+and (${fields
+    .split(",")
+    .map((c) => "e." + c)
+    .join(",")}) is distinct from (${updates});
+commit;
+`;
+}
+export function report(rows) {
+  const counts = (group, pick) =>
+    Object.fromEntries(
+      Object.entries(tax[group]).map(([code, label]) => [
+        label,
+        rows.filter((r) => pick(r).includes(code)).length,
+      ]),
+    );
+  return {
+    validated: rows.length,
+    animated: rows.filter((r) => r.media?.animated).length,
+    staticOnly: rows.filter((r) => r.media && !r.media.animated).length,
+    withoutMedia: rows.filter((r) => !r.media).length,
+    primary: counts("muscles", (r) => r.primary_muscles),
+    secondary: counts("muscles", (r) => r.secondary_muscles),
+    equipment: counts("equipment", (r) => r.equipment),
+  };
+}
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(resolve(process.argv[1])).href
+) {
+  const rows = parseCatalog(await readFile("catalog/exercises.psv", "utf8"));
+  const files = diagrams();
+  const summary = report(rows);
+  const output = {
+    "supabase/seed.sql": sql(rows),
+    "catalog/report.json": JSON.stringify(summary, null, 2) + "\n",
+  };
+  for (const [file, svg] of Object.entries(files))
+    output["public/movement/v1/" + file] = svg + "\n";
+  for (const r of rows)
+    if (
+      r.media &&
+      (!output["public" + r.media.url] || !output["public" + r.media.poster])
+    )
+      throw Error("Missing media");
+  const verify = process.argv.includes("--check");
+  if (!verify) await mkdir("public/movement/v1", { recursive: true });
+  for (const [file, value] of Object.entries(output)) {
+    if (verify) {
+      if ((await readFile(file, "utf8")).replaceAll("\r\n", "\n") !== value)
+        throw Error("Rebuild " + file + " via npm run catalog");
+    } else await writeFile(file, value);
+  }
+  console.log(
+    summary.validated +
+      " validated | " +
+      summary.animated +
+      " animated | " +
+      summary.staticOnly +
+      " static only | " +
+      summary.withoutMedia +
+      " without demo",
+  );
+}
