@@ -146,6 +146,10 @@ def test_license_filtering_and_conflict_validation():
     assert ex.review_bucket == "requires_licensing_review"
 
 
+@pytest.mark.skipif(
+    not (PROCESSED_DIR / "import_ready_exercises.json").exists(),
+    reason="Ignored generated dataset absent on clean checkout; run `python -m scripts.exercise_etl` first.",
+)
 def test_cross_source_licensing_contamination_and_no_media_leak():
     from scripts.exercise_etl.config import SEED_SQL_OUT
 
@@ -185,6 +189,10 @@ def test_invalid_record_rejected():
     assert "missing_equipment" in ex.validation_errors
 
 
+@pytest.mark.skipif(
+    not (PROCESSED_DIR / "import_ready_exercises.json").exists(),
+    reason="Ignored generated dataset absent on clean checkout; run `python -m scripts.exercise_etl` first.",
+)
 def test_generated_outputs_integrity_and_zero_media_leak():
     tax = load_taxonomy()
     originals = parse_synaris_originals(tax)

@@ -83,3 +83,21 @@ Keep PROGRESS_PHOTOS=false. No Storage key is needed for ordinary use. After exp
 ## Phase 1G.1 checkpoint
 
 Follow the [current audit](PHASE_1G.md). Complete only step 1 of hosted development setup now. Wait for project identity verification before linking. Later commands are reference material.
+
+## Phase 1H.1 exercise ETL regeneration (clean checkout)
+
+Raw archives (`datasets/*.zip`), extracted files (`datasets/raw/`), generated datasets/reports (`datasets/processed/`, `datasets/reports/`), and the optional expansion seed (`supabase/optional/catalog_expansion_seed.sql`) are excluded from Git. On a clean checkout:
+
+1. Place `dataset_1.zip` (Kaggle `niharika41298/gym-exercise-data`, CC0 tag) and `dataset_2.zip` (`hasaneyldrm/exercises-dataset`, MIT metadata/text) in `datasets/`.
+2. Install Python dependencies: `python -m pip install -r scripts/exercise_etl/requirements.txt`.
+3. Regenerate all outputs deterministically: `python -m scripts.exercise_etl`.
+4. Verify: `python -m pytest tests/exercise_etl/test_pipeline.py -v` and `node --test tests/catalog_expansion.test.mjs`.
+   - When the ignored expansion seed is absent, `tests/catalog_expansion.test.mjs` still verifies migrations, rollback, and user-reference preservation on the 54 starter rows, and `test_pipeline.py` skips the two generated-artifact checks cleanly.
+
+## Developer-only pending catalog access
+
+Migration `20261230000300_catalog_reviewer_access.sql` keeps `public.exercises` strictly `verification = 'approved'` for ordinary users while allowing explicitly allowlisted UUIDs in `public.catalog_reviewers` (no client grants, empty by default) to inspect pending rows in `Synaris-dev`. To grant your own development account access, run in the Supabase SQL Editor:
+
+```sql
+insert into public.catalog_reviewers (user_id) values ('YOUR_AUTH_USER_UUID') on conflict do nothing;
+```

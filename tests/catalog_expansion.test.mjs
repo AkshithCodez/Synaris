@@ -1,13 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import { testDatabase, asUser, installLibrary } from "./db.mjs";
 
 const extensibilityMigration = "20261230000100_catalog_extensibility.sql";
 const difficultyMigration = "20261230000200_difficulty_unknown.sql";
+const reviewerMigration = "20261230000300_catalog_reviewer_access.sql";
 const expansionSeed = "supabase/optional/catalog_expansion_seed.sql";
 
 test("catalog extensibility + unknown difficulty migrations, idempotent 3,498-row seed, rollback preserves user refs", async (t) => {
+  let hasSeed = true;
+  try {
+    await access(expansionSeed);
+  } catch {
+    hasSeed = false;
+  }
   const userId = crypto.randomUUID();
   const db = await testDatabase([userId]);
   t.after(() => db.close());
@@ -34,39 +41,42 @@ test("catalog extensibility + unknown difficulty migrations, idempotent 3,498-ro
   await db.exec(migSql);
   await db.exec(diffSql);
 
-  // Import expansion seed twice to prove idempotency
-  const seedSql = await readFile(expansionSeed, "utf8");
-  await db.exec(seedSql);
-  const afterFirst = (
-    await db.query(
-      "select count(*)::int as c from public.exercises where owner_id is null",
-    )
-  ).rows[0].c;
-  assert.equal(afterFirst, 3552);
+  const expectedCount = hasSeed ? 3552 : 54;
+  if (hasSeed) {
+    // Import expansion seed twice to prove idempotency
+    const seedSql = await readFile(expansionSeed, "utf8");
+    await db.exec(seedSql);
+    const afterFirst = (
+      await db.query(
+        "select count(*)::int as c from public.exercises where owner_id is null",
+      )
+    ).rows[0].c;
+    assert.equal(afterFirst, expectedCount);
 
-  await db.exec(seedSql);
-  const afterSecond = (
-    await db.query(
-      "select count(*)::int as c from public.exercises where owner_id is null",
-    )
-  ).rows[0].c;
-  assert.equal(afterSecond, 3552);
+    await db.exec(seedSql);
+    const afterSecond = (
+      await db.query(
+        "select count(*)::int as c from public.exercises where owner_id is null",
+      )
+    ).rows[0].c;
+    assert.equal(afterSecond, expectedCount);
 
-  // Confirm unknown difficulty rows exist without fabricating 'mid'
-  const unknownCount = (
-    await db.query(
-      "select count(*)::int as c from public.exercises where owner_id is null and difficulty = 'unknown'",
-    )
-  ).rows[0].c;
-  assert.ok(unknownCount > 1000);
+    // Confirm unknown difficulty rows exist without fabricating 'mid'
+    const unknownCount = (
+      await db.query(
+        "select count(*)::int as c from public.exercises where owner_id is null and difficulty = 'unknown'",
+      )
+    ).rows[0].c;
+    assert.ok(unknownCount > 1000);
 
-  // Confirm instructions_status values populated accurately
-  const pendingInstr = (
-    await db.query(
-      "select count(*)::int as c from public.exercises where owner_id is null and instructions_status = 'pending'",
-    )
-  ).rows[0].c;
-  assert.ok(pendingInstr > 2000);
+    // Confirm instructions_status values populated accurately
+    const pendingInstr = (
+      await db.query(
+        "select count(*)::int as c from public.exercises where owner_id is null and instructions_status = 'pending'",
+      )
+    ).rows[0].c;
+    assert.ok(pendingInstr > 2000);
+  }
 
   // Confirm original Synaris starter IDs & media count remain untouched
   const bench = (
@@ -113,5 +123,31 @@ test("catalog extensibility + unknown difficulty migrations, idempotent 3,498-ro
       "select count(*)::int as c from public.exercises where owner_id is null",
     )
   ).rows[0].c;
-  assert.equal(afterRollbackReapply, 3552);
+  assert.equal(afterRollbackReapply, expectedCount);
+
+  // Verify restricted developer/reviewer access does not weaken RLS globally
+  const reviewerId = crypto.randomUUID();
+  await db.query("insert into auth.users values ($1)", [reviewerId]);
+  const revSql = await readFile(
+    "supabase/migrations/" + reviewerMigration,
+    "utf8",
+  );
+  await db.exec(revSql);
+  await db.query("insert into public.catalog_reviewers(user_id) values ($1)", [
+    reviewerId,
+  ]);
+  await asUser(db, userId);
+  const ordinaryTotal = (
+    await db.query("select browse_exercises('{}'::jsonb) as data")
+  ).rows[0].data.total;
+  assert.equal(ordinaryTotal, 54);
+  await asUser(db, reviewerId);
+  const reviewerTotal = (
+    await db.query("select browse_exercises('{}'::jsonb) as data")
+  ).rows[0].data.total;
+  assert.equal(reviewerTotal, expectedCount);
+  await db.exec("reset role");
+  await db.exec(
+    await readFile("supabase/rollback/" + reviewerMigration, "utf8"),
+  );
 });

@@ -1,0 +1,33 @@
+-- Safe catalog expansion recovery procedure (Phase 1H.1D)
+-- Use this instead of destructive DELETEs if imported exercises have acquired
+-- user references (workout_sessions, workout_revisions, training_versions, exercise_activity).
+--
+-- Option A (Recommended): Soft-hide imported pending expansion rows while preserving all references.
+-- begin;
+-- update public.exercises
+-- set archived = true
+-- where owner_id is null
+--   and verification = 'pending'
+--   and source in (
+--     'hasaneyldrm/exercises-dataset (MIT text/metadata)',
+--     'niharika41298/gym-exercise-data (CC0 tag)'
+--   );
+-- commit;
+--
+-- Option B (Only if ZERO user references exist — verify counts first!):
+-- select
+--   (select count(*) from public.exercise_activity a join public.exercises e on e.id = a.exercise_id
+--    where e.owner_id is null and e.verification = 'pending') as activity_refs,
+--   (select count(*) from public.exercises where owner_id is null and verification = 'pending') as pending_rows;
+--
+-- Restore soft-hidden rows later if needed:
+-- begin;
+-- update public.exercises
+-- set archived = false
+-- where owner_id is null
+--   and verification = 'pending'
+--   and source in (
+--     'hasaneyldrm/exercises-dataset (MIT text/metadata)',
+--     'niharika41298/gym-exercise-data (CC0 tag)'
+--   );
+-- commit;

@@ -58,6 +58,7 @@ function DetailView({
         <div className="min-w-0">
           <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-accent">
             {terms.categories[e.category]} · {terms.difficulty[e.difficulty]}
+            {e.verification === "pending" && " · Pending review"}
           </p>
           <h1 className="font-display text-3xl font-bold tracking-tight break-words sm:text-4xl">
             {e.name}
@@ -88,7 +89,11 @@ function DetailView({
               ))}
             </ol>
             {!e.steps.length && (
-              <p className="text-muted-foreground">No instructions added.</p>
+              <p className="text-muted-foreground">
+                {e.instructions_status === "pending"
+                  ? "Instructions pending — factual metadata only until reviewed guidance is added."
+                  : "No instructions added."}
+              </p>
             )}
           </section>
           {e.notes && (

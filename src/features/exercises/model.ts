@@ -25,6 +25,8 @@ export type Exercise = {
   mechanics: keyof typeof terms.mechanics;
   favorite: boolean;
   personal: boolean;
+  verification?: "approved" | "pending" | "personal";
+  instructions_status?: "verified" | "pending_review" | "pending";
 };
 export type Related = Pick<
   Exercise,
