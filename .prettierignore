@@ -6,3 +6,5 @@ package-lock.json
 test-results/
 playwright-report/
 public/
+datasets/
+supabase/optional/catalog_expansion_seed.sql

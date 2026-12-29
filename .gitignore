@@ -11,3 +11,26 @@ supabase/.temp/
 *.log
 next-env.d.ts
 .DS_Store
+.env.local
+datasets/*.zip
+datasets/raw/
+**/__pycache__/
+.pytest_cache/
+
+# Raw exercise datasets
+/datasets/raw/
+/datasets/**/*.zip
+
+# Generated exercise data
+/datasets/processed/
+/datasets/reports/
+
+# Dataset archives in project root
+/dataset_1.zip
+/dataset_2.zip
+
+# Python cache and environments
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/

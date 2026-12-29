@@ -1,0 +1,43 @@
+{
+  "version": "1.0.0",
+  "description": "Extensible movement-family classification for future single-character Blender/Three.js animation generation.",
+  "character_standard": {
+    "character_count": 1,
+    "model_type": "male_humanoid_rig",
+    "engine": "blender_to_threejs",
+    "animation_status_default": "unavailable"
+  },
+  "families": [
+    { "id": "squat", "label": "Squat", "synaris_pattern": "squat" },
+    { "id": "hip_hinge", "label": "Hip hinge", "synaris_pattern": "hinge" },
+    { "id": "deadlift", "label": "Deadlift", "synaris_pattern": "hinge" },
+    { "id": "lunge", "label": "Lunge", "synaris_pattern": "lunge" },
+    { "id": "horizontal_press", "label": "Horizontal press", "synaris_pattern": "push" },
+    { "id": "vertical_press", "label": "Vertical press", "synaris_pattern": "press" },
+    { "id": "horizontal_pull", "label": "Horizontal pull", "synaris_pattern": "row" },
+    { "id": "vertical_pull", "label": "Vertical pull", "synaris_pattern": "pull" },
+    { "id": "pullover", "label": "Pullover", "synaris_pattern": "pull" },
+    { "id": "olympic_lift", "label": "Olympic lift / explosive hybrid", "synaris_pattern": "hinge" },
+    { "id": "elbow_flexion", "label": "Elbow flexion", "synaris_pattern": "isolate" },
+    { "id": "elbow_extension", "label": "Elbow extension", "synaris_pattern": "isolate" },
+    { "id": "shoulder_abduction", "label": "Shoulder abduction", "synaris_pattern": "isolate" },
+    { "id": "shoulder_flexion", "label": "Shoulder flexion", "synaris_pattern": "isolate" },
+    { "id": "chest_fly", "label": "Chest fly / adduction", "synaris_pattern": "isolate" },
+    { "id": "rear_delt_fly", "label": "Rear delt / reverse fly", "synaris_pattern": "isolate" },
+    { "id": "shoulder_rotation", "label": "Shoulder external/internal rotation", "synaris_pattern": "isolate" },
+    { "id": "shrug", "label": "Scapular elevation / shrug", "synaris_pattern": "isolate" },
+    { "id": "leg_extension", "label": "Leg extension", "synaris_pattern": "isolate" },
+    { "id": "leg_curl", "label": "Leg curl", "synaris_pattern": "isolate" },
+    { "id": "calf_raise", "label": "Calf raise / plantarflexion", "synaris_pattern": "isolate" },
+    { "id": "hip_abduction", "label": "Hip abduction", "synaris_pattern": "isolate" },
+    { "id": "hip_adduction", "label": "Hip adduction", "synaris_pattern": "isolate" },
+    { "id": "trunk_flexion", "label": "Trunk flexion", "synaris_pattern": "flex" },
+    { "id": "trunk_rotation", "label": "Trunk rotation", "synaris_pattern": "rotate" },
+    { "id": "anti_rotation", "label": "Anti-rotation brace", "synaris_pattern": "brace" },
+    { "id": "static_hold", "label": "Static hold", "synaris_pattern": "hold" },
+    { "id": "carry", "label": "Loaded carry", "synaris_pattern": "carry" },
+    { "id": "cardio", "label": "Cardio / rhythmic aerobic", "synaris_pattern": "aerobic" },
+    { "id": "stretching", "label": "Stretching & mobility", "synaris_pattern": "stretch" },
+    { "id": "unclassified", "label": "Unclassified (requires review)", "synaris_pattern": "isolate" }
+  ]
+}

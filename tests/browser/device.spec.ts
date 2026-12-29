@@ -5,7 +5,9 @@ async function login(p: Page, email = "offline@example.test") {
   await p
     .getByRole("button", { name: "Use a one-time email code instead" })
     .click();
-  await p.getByRole("button", { name: "Use a one-time email code instead" }).click();
+  await p
+    .getByRole("button", { name: "Use a one-time email code instead" })
+    .click();
   await p.getByLabel("Email address").fill(email);
   await p.getByRole("button", { name: "Send sign-in code" }).click();
   await p.getByLabel("Verification code").fill("123456");

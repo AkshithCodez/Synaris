@@ -65,7 +65,8 @@
   "difficulty": {
     "easy": "Beginner",
     "mid": "Intermediate",
-    "hard": "Advanced"
+    "hard": "Advanced",
+    "unknown": "Unspecified"
   },
   "categories": {
     "Push": "Push",

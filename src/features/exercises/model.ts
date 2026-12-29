@@ -140,9 +140,9 @@ export function alternatives(
     fitness.exercise_restrictions.trim()
   )
     return null;
-  const difficulty = { easy: 1, mid: 2, hard: 3 };
+  const difficulty = { easy: 1, mid: 2, hard: 3, unknown: 4 };
   const limit = Math.min(
-    difficulty[ex.difficulty],
+    difficulty[ex.difficulty] === 4 ? 3 : difficulty[ex.difficulty],
     fitness.experience === "Advanced"
       ? 3
       : fitness.experience === "Intermediate"
