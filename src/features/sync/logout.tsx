@@ -5,9 +5,11 @@ import { restore } from "../workouts/storage";
 import { signOut } from "@/app/actions";
 export function Logout({
   owner,
+  scope = "local",
   children,
 }: {
   owner: string;
+  scope?: "local" | "global";
   children: ReactNode;
 }) {
   const [busy, wait] = useState(false);
@@ -24,13 +26,15 @@ export function Logout({
           if (
             pending &&
             !confirm(
-              "Unsynced work may exist. Cancel to sync or export it first. Sign out and retain drafts for this account?",
+              scope === "global"
+                ? "Unsynced work may exist. Cancel to sync or export it first. Sign out from all devices and retain local drafts for this account?"
+                : "Unsynced work may exist. Cancel to sync or export it first. Sign out and retain drafts for this account?",
             )
           )
             return;
           localStorage.removeItem("synaris-current");
           await removeCache(owner).catch(() => {});
-          await signOut();
+          await signOut(scope);
         } finally {
           wait(false);
         }

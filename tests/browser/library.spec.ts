@@ -25,6 +25,7 @@ test("exercise search, details, media, favorites and private exercise lifecycle"
   const heading = (name: string) =>
     page.getByRole("heading", { name, exact: true });
   await page.goto("/login");
+  await button("Use a one-time email code instead").click();
   await page.getByLabel("Email address").fill("library@example.test");
   await button("Send sign-in code").click();
   await page.getByLabel("Verification code").fill("123456");

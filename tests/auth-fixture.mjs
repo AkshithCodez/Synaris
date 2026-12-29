@@ -1,6 +1,7 @@
 // Test-only loopback HTTP double for the Supabase Auth boundary. No production imports.
 import { createServer } from "node:http";
 import { seedProgress } from "./progress-fixture.mjs";
+import { readFile } from "node:fs/promises";
 import {
   testDatabase,
   readProfile,
@@ -15,10 +16,12 @@ import {
 const user = {
   id: crypto.randomUUID(),
   email: "pilot@example.test",
+  email_confirmed_at: new Date().toISOString(),
   aud: "authenticated",
   role: "authenticated",
-  app_metadata: {},
+  app_metadata: { provider: "email", providers: ["email"] },
   user_metadata: {},
+  identities: [{ provider: "email" }],
   created_at: new Date().toISOString(),
 };
 const encode = (obj) => Buffer.from(JSON.stringify(obj)).toString("base64url");
@@ -55,6 +58,14 @@ await installTraining(db);
 await installWorkouts(db);
 await installProgress(db);
 await installSync(db);
+await db.exec(
+  await readFile(
+    "supabase/migrations/20261229000100_auth_hardening.sql",
+    "utf8",
+  ),
+);
+const passwords = new Map(members.map((m) => [m.email, "SynarisTest123!"]));
+const pkceCodes = new Map();
 await asUser(db, libraryUser.id);
 await saveProfile(
   db,
@@ -86,10 +97,80 @@ createServer(async (req, res) => {
   res.setHeader("Content-Type", "application/json");
   let body = "";
   for await (const part of req) body += part;
-  const path = req.url.split("?")[0];
+  const url = new URL(req.url, "http://127.0.0.1:3241");
+  const path = url.pathname;
   const valid = accounts.find(
     (a) => req.headers.authorization === "Bearer " + a.token,
   );
+  if (path === "/auth/v1/authorize") {
+    const redirectTo =
+      url.searchParams.get("redirect_to") ||
+      "http://127.0.0.1:3240/auth/callback";
+    const callback = new URL(redirectTo);
+    const code = crypto.randomUUID();
+    pkceCodes.set(code, accounts[1]); // libraryUser (completed onboarding)
+    callback.searchParams.set("code", code);
+    res.writeHead(302, { Location: callback.toString() });
+    return res.end();
+  }
+  if (path === "/auth/v1/token") {
+    const grant = url.searchParams.get("grant_type");
+    const input = JSON.parse(body || "{}");
+    if (grant === "password") {
+      const account = accounts.find(
+        (a) => a.email === String(input.email || "").toLowerCase(),
+      );
+      if (account && passwords.get(account.email) === input.password) {
+        const { token, ...member } = account;
+        return res.end(
+          JSON.stringify({
+            access_token: token,
+            token_type: "bearer",
+            expires_in: 3600,
+            refresh_token: crypto.randomUUID(),
+            user: member,
+          }),
+        );
+      }
+      res.writeHead(400);
+      return res.end(
+        JSON.stringify({
+          error: "invalid_grant",
+          error_description: "Invalid login credentials",
+        }),
+      );
+    }
+    if (grant === "pkce") {
+      const account = pkceCodes.get(input.auth_code);
+      if (account) {
+        pkceCodes.delete(input.auth_code);
+        const { token, ...member } = account;
+        return res.end(
+          JSON.stringify({
+            access_token: token,
+            token_type: "bearer",
+            expires_in: 3600,
+            refresh_token: crypto.randomUUID(),
+            user: member,
+          }),
+        );
+      }
+      res.writeHead(400);
+      return res.end(JSON.stringify({ error: "invalid_grant" }));
+    }
+  }
+  if (path === "/auth/v1/recover") {
+    return res.end("{}");
+  }
+  if (path === "/auth/v1/resend") {
+    return res.end("{}");
+  }
+  if (path === "/auth/v1/signup") {
+    res.writeHead(422);
+    return res.end(
+      JSON.stringify({ code: "signup_disabled", msg: "Signups not allowed" }),
+    );
+  }
   if (path === "/auth/v1/otp") {
     const input = JSON.parse(body);
     requested = accounts.find(
@@ -117,8 +198,15 @@ createServer(async (req, res) => {
       );
     }
   }
-  if (valid && path === "/auth/v1/user")
+  if (valid && path === "/auth/v1/user") {
+    if (req.method === "PUT") {
+      const input = JSON.parse(body || "{}");
+      const member = members.find((m) => m.id === valid.id);
+      if (input.password && member) passwords.set(member.email, input.password);
+      return res.end(JSON.stringify(member));
+    }
     return res.end(JSON.stringify(members.find((m) => m.id === valid.id)));
+  }
   // Playwright uses a single serial worker. Select the authenticated DB subject.
   if (valid && path.startsWith("/rest/")) await asUser(db, valid.id);
   if (valid && path === "/rest/v1/rpc/my_fitness_profile")
@@ -143,6 +231,10 @@ createServer(async (req, res) => {
       device_apply: [
         "select device_apply($1) as data",
         [JSON.stringify(args.packet)],
+      ],
+      check_username_available: [
+        "select check_username_available($1) as data",
+        [args.candidate],
       ],
       device_read: ["select device_read($1) as data", [args.full_cache]],
       progress_read: ["select progress_read() as data", []],

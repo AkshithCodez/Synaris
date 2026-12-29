@@ -1,3 +1,5 @@
+import { isReservedUsername } from "@/lib/auth-validation";
+
 export const goals = [
   "Fat loss",
   "Muscle gain",
@@ -172,6 +174,11 @@ export function validate(d: Draft): Issue | null {
       step: 0,
       message:
         "Start your username with a letter. Use 3–24 letters, digits or underscores.",
+    };
+  if (isReservedUsername(d.username))
+    return {
+      step: 0,
+      message: "That username is reserved. Please choose another.",
     };
   if (
     !d.display_name.trim() ||

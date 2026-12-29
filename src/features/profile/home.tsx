@@ -50,13 +50,22 @@ export function ProfileHome({ profile: p }: { profile: Profile }) {
           <p className="text-sm text-muted-foreground">
             Username lookup {p.discoverable ? "on" : "off"}
           </p>
-          <Link
-            href="/profile"
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white hover:bg-[#6d37dc]"
-          >
-            <Pencil size={16} aria-hidden />
-            Edit profile
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href="/settings/security"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 text-sm font-medium text-foreground hover:border-accent"
+            >
+              <ShieldCheck size={16} aria-hidden />
+              Security
+            </Link>
+            <Link
+              href="/profile"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white hover:bg-[#6d37dc]"
+            >
+              <Pencil size={16} aria-hidden />
+              Edit profile
+            </Link>
+          </div>
         </div>
       </div>
     </section>

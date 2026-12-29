@@ -50,4 +50,10 @@ The [approved live tracking brief](source/PHASE_1D.md) covers execution, workout
 
 ## Offline operation and check-ins
 
+[1F](PHASE_1F.md) supersedes the online-start requirement. Preserve device-local drafts, optional trusted cache, queued private observations and confirmed-only charts. Recovery is voluntary and subjective. No attendance or economic outcomes. [Report and limits](PHASE_1F.md).
+
+## Authentication upgrade (Phase 1G)
+
+Email/password and Google Sign-In replace email OTP-only as the primary authentication experience. Email OTP remains an optional fallback. Private authentication emails stay separate from public unique usernames (`@username`) and customizable display names. Public registration remains disabled (`ALLOW_SIGNUP=false`) until explicitly approved.
+
 [1F](source/PHASE_1F.md) supersedes the online-start requirement. Preserve device-local drafts, optional trusted cache, queued private observations and confirmed-only charts. Recovery is voluntary and subjective. No attendance or economic outcomes. [Report and limits](PHASE_1F.md).

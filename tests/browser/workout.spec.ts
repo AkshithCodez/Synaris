@@ -25,6 +25,7 @@ test("workout local draft, timers, offline submission, corrections and deletion"
   const link = (name: string) => page.getByRole("link", { name, exact: true });
 
   await page.goto("/login");
+  await button("Use a one-time email code instead").click();
   await page.getByLabel("Email address").fill("library@example.test");
   await button("Send sign-in code").click();
   await page.getByLabel("Verification code").fill("123456");
@@ -128,6 +129,7 @@ test("scheduled cardio and assisted template starts", async ({ page }) => {
   const link = (name: string) => page.getByRole("link", { name, exact: true });
 
   await page.goto("/login");
+  await button("Use a one-time email code instead").click();
   await page.getByLabel("Email address").fill("library@example.test");
   await button("Send sign-in code").click();
   await page.getByLabel("Verification code").fill("123456");

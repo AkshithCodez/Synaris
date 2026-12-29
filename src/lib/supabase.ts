@@ -5,9 +5,10 @@ import type { TrainingRPC } from "@/features/training/model";
 import type { CatalogRPC } from "@/features/exercises/model";
 import { cache } from "react";
 import { createServerClient, type CookieMethodsServer } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import { headers, cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { configuration } from "./config";
+import { safeRedirectPath } from "./auth-validation";
 import type { Profile, toPayload } from "@/features/profile/model";
 type Database = {
   public: {
@@ -32,6 +33,10 @@ type Database = {
       CatalogRPC &
       TrainingRPC & {
         my_fitness_profile: { Args: Record<never, never>; Returns: Profile };
+        check_username_available: {
+          Args: { candidate: string };
+          Returns: boolean;
+        };
         save_fitness_profile: {
           Args: {
             payload: ReturnType<typeof toPayload>;
@@ -79,9 +84,25 @@ export const currentUser = cache(async function currentUser() {
     throw new Error("Authentication temporarily unavailable");
   return error ? null : data.user;
 });
-export async function requireUser() {
+export async function getRequestOrigin(): Promise<string> {
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  const proto =
+    h.get("x-forwarded-proto") ??
+    (host && /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host) ? "http" : "https");
+  if (!host) return "http://localhost:3000";
+  return `${proto}://${host}`;
+}
+export async function requireUser(returnTo?: string) {
   const user = await currentUser();
-  if (!user) redirect("/login");
+  if (!user) {
+    const safe = returnTo ? safeRedirectPath(returnTo, "") : "";
+    redirect(
+      safe && safe !== "/"
+        ? `/login?next=${encodeURIComponent(safe)}`
+        : "/login",
+    );
+  }
   return user;
 }
 export async function readOwnProfile() {

@@ -68,6 +68,8 @@ Checked entries indicate reviewed scope or locally verified work as specified be
 - [ ] Hosted Supabase and Storage verification, production load testing and manual accessibility review
 - [ ] Minimum enrollment age, attendance eligibility, recovery qualification and progress photograph approval
 - [x] Phase 1F approved locally. [1G.1 repository audit](PHASE_1G.md) completed.
+- [x] 1G local — email/password & Google Sign-In (PKCE) authentication upgrade, `/signup`, `/verify-email`, `/forgot-password`, `/reset-password`, `/settings/security`, reserved username hardening migration (`20261229000100_auth_hardening.sql`), `ALLOW_SIGNUP` enforcement, open-redirect protection and global logout
+- [ ] Approve and deploy `20261229000100_auth_hardening.sql` to `Synaris-dev`, configure Google Cloud OAuth + Supabase Google provider + URL allowlist, and manually verify real email/password and Google Sign-In
 - [ ] Owner creates dedicated free development project. Verify identity before linking and reviewing remote history.
 - [ ] Complete hosted database, auth, isolation, storage, fitness, concurrency, private CI and deployment, device and capacity verification per [1G scope](source/PHASE_1G.md)
 - [ ] Review Phase 1G and explicitly authorize 2A

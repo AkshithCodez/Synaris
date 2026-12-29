@@ -70,3 +70,7 @@ Run npm run validate and npm run test:e2e. Progress tests cover owner boundaries
 ## Phase 1F
 
 [Queue and database tests](../tests/sync.test.mjs) and [device journey](../tests/browser/device.spec.ts) exercise failure paths with local fixtures. Use production builds for worker tests and a clean browser context per scenario. [Manual gates](DEVELOPMENT.md#phase-1f-verification-by-the-owner) include independent hosted connections, installed-device upgrades, accessibility and real storage pressure. Simulated stale writes are distinct from database concurrency tests.
+
+## Phase 1G authentication upgrade
+
+Run `npm run validate` then `npm run test:e2e`. [Auth tests](../tests/auth.test.mjs) cover email/password validation, password strength, open-redirect and auth-loop prevention, reserved username protection, idempotent profile creation, `check_username_available(text)` grants and case-insensitive uniqueness, and migration rollback/reapply. [Auth browser tests](../tests/browser/auth.spec.ts) cover login/password visibility toggle, invalid credentials, Google OAuth PKCE callback and cancellation handling, closed registration gate, forgot password, verify-email resend cooldown, security settings, global sign-out, protected `?next=` redirects and axe accessibility. Real hosted Google OAuth and email delivery remain manual verification checks against `Synaris-dev`.

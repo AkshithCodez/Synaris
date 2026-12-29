@@ -79,3 +79,9 @@ flowchart LR
 ```
 
 The same IndexedDB database upgrades from 1 to 2. Preserve stamped draft writes. Move frozen commands into an owner queue and delete the matching draft in the same local transaction. Serialize drains via Web Locks when present. Server correctness depends on unique constraints, revision checks and database transactions even if a browser lacks locks. No service worker holds credentials. Pull on open, foreground, manual request and reconnect. No global subscriptions. [Scope and limitations](PHASE_1F.md).
+
+## Phase 1G authentication flow
+
+- Primary auth routes: `/login` (email/password, Google Sign-In, optional OTP fallback), `/signup` (gated by `ALLOW_SIGNUP`), `/verify-email` (resend with 60s cooldown), `/forgot-password`, `/reset-password` (protected), `/auth/google` (PKCE OAuth initiation GET route), `/auth/callback` (PKCE code exchange for OAuth, email verification and recovery), and `/settings/security` (private email view, password change/recovery, connected methods, local/global logout, deletion confirmation).
+- All auth redirects pass through `safeRedirectPath` (`src/lib/auth-validation.ts`). New or incomplete users route to `/onboarding`; existing users route to their intended protected path or `/`.
+- OAuth callback URL construction (`getAuthCallbackUrl`) isolates origin/path so future Capacitor Android/iOS deep-link handling can swap the redirect URI cleanly without altering auth logic.

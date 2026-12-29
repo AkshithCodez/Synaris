@@ -41,7 +41,8 @@ test("an invalid session is redirected without private content", async ({
 test("missing configuration fails closed", async ({ page }) => {
   await page.goto("http://127.0.0.1:3242/play");
   await page.getByLabel("Email address").fill("pilot@example.test");
-  await page.getByRole("button", { name: "Send sign-in code" }).click();
+  await page.getByLabel("Password", { exact: true }).fill("SynarisTest123!");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByRole("main").getByRole("alert")).toContainText(
     "Supabase connection",
   );
@@ -61,6 +62,9 @@ test("private access with test provider, navigation, accessibility and logout", 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: "test-results/login-mobile.png" });
   await noOverflow(page);
+  await page
+    .getByRole("button", { name: "Use a one-time email code instead" })
+    .click();
   await page.getByLabel("Email address").fill("pilot@example.test");
   await page.getByRole("button", { name: "Send sign-in code" }).click();
   await page.getByLabel("Verification code").fill("000000");
@@ -177,7 +181,7 @@ test("private access with test provider, navigation, accessibility and logout", 
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.goto("/train");
-  await expect(page).toHaveURL(/\/login$/);
+  await expect(page).toHaveURL(/\/login\?next=%2Ftrain$/);
 });
 test("manifest, install icons and offline privacy", async ({
   page,

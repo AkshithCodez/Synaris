@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { save } from "./actions";
+import { checkUsername, save } from "./actions";
 import {
   changeUnits,
   diets,
@@ -120,6 +120,11 @@ export function ProfileEditor({
   const [step, setStep] = useState(0);
   const [error, setError] = useState("");
   const [busy, start] = useTransition();
+  const [availability, setAvailability] = useState<{
+    available: boolean | null;
+    message: string;
+  } | null>(null);
+  const [checkingName, setCheckingName] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const edit = !!profile.fitness;
   const current = steps[step]!;
@@ -293,19 +298,52 @@ export function ProfileEditor({
                         value={d.username}
                         placeholder="your_handle"
                         aria-describedby="handle-tip"
-                        onChange={(e) =>
-                          update({ username: e.target.value.toLowerCase() })
-                        }
+                        onChange={(e) => {
+                          update({ username: e.target.value.toLowerCase() });
+                          setAvailability(null);
+                        }}
                       />
                     </span>
                   </label>
-                  <p
-                    id="handle-tip"
-                    className="mt-2 text-sm text-muted-foreground"
-                  >
-                    3–24 characters. Start with a letter, then use letters,
-                    numbers or underscores.
-                  </p>
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                    <p
+                      id="handle-tip"
+                      className="text-sm text-muted-foreground"
+                    >
+                      3–24 characters. Start with a letter, then use letters,
+                      numbers or underscores.
+                    </p>
+                    <button
+                      type="button"
+                      disabled={checkingName || !d.username.trim()}
+                      onClick={async () => {
+                        setCheckingName(true);
+                        try {
+                          setAvailability(await checkUsername(d.username));
+                        } finally {
+                          setCheckingName(false);
+                        }
+                      }}
+                      className="min-h-9 shrink-0 rounded-lg border border-border px-3 text-xs font-medium text-accent hover:border-accent disabled:opacity-50"
+                    >
+                      {checkingName ? "Checking…" : "Check availability"}
+                    </button>
+                  </div>
+                  {availability && (
+                    <p
+                      aria-live="polite"
+                      className={cn(
+                        "mt-1.5 text-sm",
+                        availability.available === true
+                          ? "text-[#62df98]"
+                          : availability.available === false
+                            ? "text-destructive"
+                            : "text-muted-foreground",
+                      )}
+                    >
+                      {availability.message}
+                    </p>
+                  )}
                 </div>
                 <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-border bg-card p-4">
                   <UsersRound

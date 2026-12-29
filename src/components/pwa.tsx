@@ -4,7 +4,11 @@ import { usePathname } from "next/navigation";
 export function Pwa() {
   const path = usePathname();
   useEffect(() => {
-    if (path === "/login") {
+    if (
+      path === "/login" ||
+      path === "/signup" ||
+      path === "/forgot-password"
+    ) {
       try {
         localStorage.removeItem("synaris-trusted");
         localStorage.removeItem("synaris-current");
