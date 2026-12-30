@@ -24,6 +24,9 @@ datasets/raw/
 # Generated exercise data
 /datasets/processed/
 /datasets/reports/
+/supabase/optional/catalog_expansion_seed.sql
+/supabase/optional/catalog_name_normalization_*.sql
+/supabase/optional/catalog_collision_resolution_*.sql
 
 # Dataset archives in project root
 /dataset_1.zip

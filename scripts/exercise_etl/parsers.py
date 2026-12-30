@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from .config import ALLOWED_TRANSLATION_LANGS, LICENSE_INFO, SYNARIS_PSV
+from .name_normalize import normalize_display_name
 from .normalize import clean_text, display_name_clean, normalize_name
 from .schema import RawExerciseRecord
 from .taxonomy import Taxonomy, map_equipment, map_muscles
@@ -125,7 +126,8 @@ def parse_dataset_1(csv_path: Path, tax: Taxonomy) -> list[RawExerciseRecord]:
         reader = csv.DictReader(fh)
         for idx, row in enumerate(reader):
             raw_id = clean_text(row.get("") or str(idx))
-            title = display_name_clean(row.get("Title", ""))
+            raw_title = display_name_clean(row.get("Title", ""))
+            title = normalize_display_name(raw_title).normalized
             # Phase 1H.1C: Exclude unverified third-party descriptive prose (upstream Bodybuilding.com scrape).
             # Retain only factual metadata (title, primary muscle, equipment, category, difficulty).
             desc = ""
@@ -182,7 +184,8 @@ def parse_dataset_2(json_path: Path, tax: Taxonomy) -> list[RawExerciseRecord]:
     records: list[RawExerciseRecord] = []
     for item in raw_items:
         source_id = clean_text(item.get("id", ""))
-        name = display_name_clean(item.get("name", ""))
+        raw_name = display_name_clean(item.get("name", ""))
+        name = normalize_display_name(raw_name).normalized
         body_part = clean_text(item.get("body_part", ""))
         equip_raw = clean_text(item.get("equipment", ""))
         target_raw = clean_text(item.get("target", ""))
